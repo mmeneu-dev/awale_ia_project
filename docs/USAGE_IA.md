@@ -49,6 +49,24 @@ Ce document liste, phase par phase, l'usage fait de l'IA générative (Claude Co
 
 **Estimation du taux de code généré par IA pour cette phase :** ~100 % du code de `ai/base.py`, `ai/random_player.py`, `ai/greedy_player.py`, `ai/human_player.py` et `tests/ai/`.
 
+## Phase 3 — Cœur IA (négamax, alpha-bêta, transposition, évaluation)
+
+**Pourquoi l'IA a été utilisée :** implémentation complète du moteur de recherche adversariale — `ai/evaluation.py` (fonction d'évaluation pondérée), `ai/transposition.py` (hachage de Zobrist, table de transposition), `ai/search.py` (négamax nu et négamax alpha-bêta avec tri des coups), `ai/minimax_player.py` (approfondissement itératif sous contrainte de temps) — plus tous les tests associés. C'est la partie la plus dense de la note (« la logique IA doit représenter au moins 70 % du projet »).
+
+**Prompt réel envoyé :** « go » (poursuite directe, aucune nouvelle contrainte).
+
+**Décisions de conception prises par l'IA et à faire valider :**
+- Chaque composante de l'évaluation est écrite comme une **différence** `f(joueur) - f(adversaire)` : cela garantit *par construction* la symétrie `evaluer(p, j) == -evaluer(p, j.adversaire)` exigée par le négamax, sans avoir à la vérifier a posteriori pour chaque nouvelle composante.
+- La composante « proximité du seuil de 25 graines » est volontairement **quadratique** (`(score/25)²`) plutôt que linéaire, pour distinguer son rôle de celui, linéaire, de la différence de graines capturées (poids dominant) — décision de conception non triviale, à challenger si les benchmarks (phase 5) montrent un déséquilibre.
+- Aux nœuds terminaux, l'évaluation utilise `Game.scores` (qui inclut l'attribution des graines restantes en cas de famine/limite/répétition) plutôt que les scores bruts du plateau — un bug a été détecté et corrigé à ce sujet : un premier scénario de test « l'IA évite un coup perdant » construit à la main donnait un résultat contre-intuitif, qui s'est avéré être un comportement *correct* de l'IA (elle anticipait qu'un blocage par famine profitait en fait au joueur qui conservait ses graines). Le scénario de test a été remplacé par une recherche empirique sur des positions réellement atteignables, validées par un oracle de recherche profonde plutôt que par un calcul à la main.
+- `apply_move`/`undo_move` de `Game` sont utilisés tels quels pendant toute la recherche (pas de copie de plateau), conformément au design de la phase 1.
+
+**Ce qui a été modifié/validé après la réponse :** à valider par l'utilisateur (relecture demandée avant la phase 4).
+
+**Résultat des tests :** 77 tests au total. Couverture **100 % sur `core/` et `ai/`** (seul `ui/cli.py`, stub de la phase 4, n'est pas couvert). Vérifié empiriquement : à profondeur 4 depuis la position initiale, l'élagage alpha-bêta explore 113 nœuds contre 1247 pour le négamax nu (11×), pour une valeur identique.
+
+**Estimation du taux de code généré par IA pour cette phase :** ~100 % du code de `ai/evaluation.py`, `ai/transposition.py`, `ai/search.py`, `ai/minimax_player.py` et `tests/ai/test_evaluation.py`, `test_transposition.py`, `test_search.py`, `test_minimax_player.py`.
+
 ## Phases suivantes
 
-À compléter au fur et à mesure (phases 3 à 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.
+À compléter au fur et à mesure (phases 4 à 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.
