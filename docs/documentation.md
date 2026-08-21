@@ -1,7 +1,8 @@
 # Documentation technique — Awalé, moteur de jeu et IA de recherche adversariale
 
-Projet de fin de module — Master Intelligence Artificielle
-Version du projet : 0.1.0
+**Projet de fin de module — Master TRIED - IA**
+
+**Version du projet : 0.1.0**
 
 ---
 

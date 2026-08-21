@@ -2,7 +2,7 @@
 
 Moteur de jeu d'Awalé (mancala africain) avec une intelligence artificielle bâtie sur négamax, élagage alpha-bêta, approfondissement itératif et table de transposition (hachage de Zobrist) — sans aucune API d'IA générative à l'exécution : toute l'intelligence de jeu est algorithmique.
 
-Projet réalisé dans le cadre d'un module de Master en Intelligence Artificielle.
+Projet réalisé dans le cadre du Master TRIED - IA.
 
 ## Sommaire
 
@@ -21,9 +21,7 @@ Projet réalisé dans le cadre d'un module de Master en Intelligence Artificiell
 
 **Le problème traité.** L'Awalé est un jeu de stratégie à information parfaite (pas de hasard, pas d'information cachée), mais son arbre de jeu est bien trop grand pour être exploré exhaustivement. Le projet répond à une double question : comment implémenter *correctement* les règles d'un jeu dont la mécanique de semis et de captures en chaîne est plus subtile qu'il n'y paraît, et comment construire une IA capable de jouer à un niveau raisonnable malgré cette explosion combinatoire ?
 
-**Public cible.** Un jury académique évaluant la rigueur du moteur de jeu et la qualité de l'implémentation de la recherche adversariale ; plus largement, toute personne voulant étudier une implémentation pédagogique et testée de négamax/alpha-bêta appliquée à un jeu concret plutôt qu'à un exemple jouet.
-
-**Ce que ce projet n'est pas.** Une IA de niveau compétition (l'évaluation reste une heuristique pondérée simple, pas un réseau de neurones entraîné) ni une interface graphique — l'interaction se fait en ligne de commande, volontairement, pour concentrer l'effort sur le moteur de jeu et l'IA (70 % du projet).
+**Ce que ce projet n'est pas.** Une IA de niveau compétition (l'évaluation reste une heuristique pondérée simple, pas un réseau de neurones entraîné) ni une interface graphique — l'interaction se fait en ligne de commande, volontairement, pour concentrer l'effort sur le moteur de jeu et l'IA.
 
 ## Règles de l'Awalé et variantes retenues
 
