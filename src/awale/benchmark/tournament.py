@@ -12,9 +12,9 @@ import csv
 import itertools
 import random
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 from awale.ai.base import Player
 from awale.ai.evaluation import evaluer
@@ -75,7 +75,9 @@ class ResultatPartie:
         return None
 
 
-def jouer_partie(joueur_sud: Player, joueur_nord: Player, limite_coups: int = LIMITE_COUPS_TOURNOI) -> ResultatPartie:
+def jouer_partie(
+    joueur_sud: Player, joueur_nord: Player, limite_coups: int = LIMITE_COUPS_TOURNOI
+) -> ResultatPartie:
     """Joue une partie complète entre deux joueurs déjà instanciés."""
     partie = Game(limite_coups=limite_coups)
     while not partie.est_terminee:
@@ -149,7 +151,9 @@ def efficacite_elagage(profondeurs: list[int], plateau: Board | None = None) -> 
     plateau_depart = plateau or Board.initial()
     mesures = []
     for profondeur in profondeurs:
-        noeuds_minimax = negamax(Game(plateau_initial=plateau_depart), profondeur, _evaluation_par_defaut).noeuds_explores
+        noeuds_minimax = negamax(
+            Game(plateau_initial=plateau_depart), profondeur, _evaluation_par_defaut
+        ).noeuds_explores
         noeuds_alpha_beta = negamax_alpha_beta(
             Game(plateau_initial=plateau_depart), profondeur, _evaluation_par_defaut
         ).noeuds_explores
@@ -224,7 +228,9 @@ def force_par_profondeur(
     for profondeur_forte, profondeur_faible in paires_profondeurs:
         victoires_fort = victoires_faible = egalites = 0
         for partie_index in range(nombre_parties):
-            fort = MinimaxPlayer(f"Minimax-{profondeur_forte}", profondeur_max=profondeur_forte, temps_max_secondes=30.0)
+            fort = MinimaxPlayer(
+                f"Minimax-{profondeur_forte}", profondeur_max=profondeur_forte, temps_max_secondes=30.0
+            )
             faible = MinimaxPlayer(
                 f"Minimax-{profondeur_faible}", profondeur_max=profondeur_faible, temps_max_secondes=30.0
             )
@@ -238,7 +244,9 @@ def force_par_profondeur(
                 egalites += 1
             else:
                 victoires_faible += 1
-        mesures.append(MesureForce(profondeur_forte, profondeur_faible, victoires_fort, victoires_faible, egalites))
+        mesures.append(
+            MesureForce(profondeur_forte, profondeur_faible, victoires_fort, victoires_faible, egalites)
+        )
     return mesures
 
 
@@ -271,8 +279,11 @@ def executer_suite_de_benchmarks(
     exécutions plus rapides (tests automatisés, démonstration `--quick`).
     """
     compteur_graine = itertools.count()
+    def fabriquer_aleatoire() -> Player:
+        return RandomPlayer(nom="Aléatoire", generateur=random.Random(graine + next(compteur_graine)))
+
     fabriques: dict[str, FabriqueJoueur] = {
-        "aleatoire": lambda: RandomPlayer(nom="Aléatoire", generateur=random.Random(graine + next(compteur_graine))),
+        "aleatoire": fabriquer_aleatoire,
         "glouton": lambda: GreedyPlayer(nom="Glouton"),
         "minimax": lambda: MinimaxPlayer(nom="Minimax", profondeur_max=3, temps_max_secondes=5.0),
     }
@@ -280,7 +291,9 @@ def executer_suite_de_benchmarks(
         matrice=matrice_victoires(fabriques, nombre_parties=nombre_parties),
         elagage=efficacite_elagage(list(profondeurs_elagage)),
         temps=temps_reflexion_moyen(list(profondeurs_temps), nombre_coups=nombre_coups_temps, graine=graine),
-        taux_succes_tt=taux_succes_transposition(profondeur=profondeur_tt, nombre_positions=nombre_positions_tt, graine=graine),
+        taux_succes_tt=taux_succes_transposition(
+            profondeur=profondeur_tt, nombre_positions=nombre_positions_tt, graine=graine
+        ),
         force=force_par_profondeur(list(paires_force), nombre_parties=nombre_parties),
     )
 
@@ -314,7 +327,11 @@ def exporter_resultats(resultats: ResultatsBenchmark, dossier: Path = DOSSIER_RE
     exporter_csv(
         dossier / "efficacite_elagage.csv",
         [
-            {"profondeur": m.profondeur, "noeuds_minimax": m.noeuds_minimax, "noeuds_alpha_beta": m.noeuds_alpha_beta}
+            {
+                "profondeur": m.profondeur,
+                "noeuds_minimax": m.noeuds_minimax,
+                "noeuds_alpha_beta": m.noeuds_alpha_beta,
+            }
             for m in resultats.elagage
         ],
     )

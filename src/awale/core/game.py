@@ -156,9 +156,11 @@ class Game:
             self._statut = StatutPartie.VICTOIRE_NORD
         elif plateau.score_sud == 24 and plateau.score_nord == 24:
             self._statut = StatutPartie.EGALITE
-        elif not Rules.coups_legaux(plateau, self._joueur_courant):
-            self._terminer_par_attribution()
-        elif self.nombre_coups_joues >= self._limite_coups or self._position_repetee():
+        elif (
+            not Rules.coups_legaux(plateau, self._joueur_courant)
+            or self.nombre_coups_joues >= self._limite_coups
+            or self._position_repetee()
+        ):
             self._terminer_par_attribution()
         else:
             self._statut = StatutPartie.EN_COURS

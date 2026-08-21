@@ -65,7 +65,7 @@ def graphique_force_par_profondeur(mesures: list[MesureForce], chemin: Path) -> 
     """Taux de victoire de la profondeur la plus forte face à profondeur - 2."""
     etiquettes = [f"{m.profondeur_forte} vs {m.profondeur_faible}" for m in mesures]
     totaux = [m.victoires_fort + m.victoires_faible + m.egalites for m in mesures]
-    taux = [(m.victoires_fort / t * 100 if t else 0.0) for m, t in zip(mesures, totaux)]
+    taux = [(m.victoires_fort / t * 100 if t else 0.0) for m, t in zip(mesures, totaux, strict=True)]
 
     figure, axe = plt.subplots(figsize=(7, 5))
     axe.bar(etiquettes, taux, color="seagreen")
@@ -85,7 +85,7 @@ def graphique_matrice_victoires(matrice: dict[tuple[str, str], StatistiquesDuel]
     egalites = [bilan.egalites for bilan in matrice.values()]
     victoires_b = [bilan.victoires_b for bilan in matrice.values()]
     bas_egalites = victoires_a
-    bas_b = [a + e for a, e in zip(victoires_a, egalites)]
+    bas_b = [a + e for a, e in zip(victoires_a, egalites, strict=True)]
 
     figure, axe = plt.subplots(figsize=(8, 5))
     axe.bar(etiquettes, victoires_a, label="Victoires du joueur A")
@@ -98,7 +98,9 @@ def graphique_matrice_victoires(matrice: dict[tuple[str, str], StatistiquesDuel]
     _sauvegarder(figure, chemin)
 
 
-def generer_tous_les_graphiques(resultats: ResultatsBenchmark, dossier: Path = DOSSIER_GRAPHIQUES_PAR_DEFAUT) -> None:
+def generer_tous_les_graphiques(
+    resultats: ResultatsBenchmark, dossier: Path = DOSSIER_GRAPHIQUES_PAR_DEFAUT
+) -> None:
     """Génère et sauvegarde les quatre graphiques du benchmark dans `dossier`."""
     graphique_matrice_victoires(resultats.matrice, dossier / "matrice_victoires.png")
     graphique_efficacite_elagage(resultats.elagage, dossier / "efficacite_elagage.png")

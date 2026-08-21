@@ -46,7 +46,7 @@ class Configuration:
     difficultes: dict[str, ParametresDifficulte] = field(default_factory=_difficultes_par_defaut)
 
     @staticmethod
-    def depuis_yaml(chemin: Path = CHEMIN_CONFIG_PAR_DEFAUT) -> "Configuration":
+    def depuis_yaml(chemin: Path = CHEMIN_CONFIG_PAR_DEFAUT) -> Configuration:
         """Charge la configuration depuis `chemin`, avec repli sur les valeurs
         par défaut pour toute clé (ou tout le fichier) absente."""
         defaut = Configuration()

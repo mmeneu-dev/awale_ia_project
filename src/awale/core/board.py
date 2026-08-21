@@ -24,7 +24,7 @@ class Joueur(Enum):
     NORD = auto()
 
     @property
-    def adversaire(self) -> "Joueur":
+    def adversaire(self) -> Joueur:
         """Renvoie l'autre camp, pratique pour alterner les tours et cibler les captures."""
         return Joueur.NORD if self is Joueur.SUD else Joueur.SUD
 
@@ -53,7 +53,7 @@ class Board:
     score_nord: int = 0
 
     @staticmethod
-    def initial() -> "Board":
+    def initial() -> Board:
         """Plateau de départ standard : 4 graines dans chacune des 12 cases."""
         return Board(pits=(GRAINES_PAR_CASE_INITIALE,) * NUM_CASES)
 

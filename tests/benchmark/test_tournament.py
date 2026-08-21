@@ -117,7 +117,9 @@ def test_exporter_resultats_cree_les_cinq_fichiers_csv(tmp_path: Path) -> None:
         elagage=[MesureElagage(profondeur=1, noeuds_minimax=1, noeuds_alpha_beta=1)],
         temps=[MesureTemps(profondeur=1, temps_moyen_secondes=0.01)],
         taux_succes_tt=0.5,
-        force=[MesureForce(profondeur_forte=2, profondeur_faible=1, victoires_fort=1, victoires_faible=0, egalites=0)],
+        force=[
+            MesureForce(profondeur_forte=2, profondeur_faible=1, victoires_fort=1, victoires_faible=0, egalites=0)
+        ],
     )
     exporter_resultats(resultats, tmp_path)
 

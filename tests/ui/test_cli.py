@@ -23,10 +23,10 @@ def _repondre_toujours_un_coup_legal(prompt: str) -> str:
     return coups.split(",")[0].strip()
 
 
-def test_commande_bench_affiche_un_message_et_reussit(capsys: pytest.CaptureFixture[str]) -> None:
-    code = main(["bench"])
+def test_commande_bench_rapide_genere_les_resultats(capsys: pytest.CaptureFixture[str]) -> None:
+    code = main(["bench", "--quick"])
     assert code == 0
-    assert "phase 5" in capsys.readouterr().out
+    assert "Terminé" in capsys.readouterr().out
 
 
 def test_commande_watch_deroule_une_partie_ia_contre_ia() -> None:
@@ -86,3 +86,14 @@ def test_commande_play_signale_une_sauvegarde_invalide(tmp_path: Path) -> None:
 
 def test_sans_sous_commande_affiche_l_aide_et_echoue() -> None:
     assert main([]) == 1
+
+
+def test_commande_play_gere_proprement_une_fin_de_saisie_inattendue(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Ctrl+D (EOF) pendant la saisie humaine ne doit pas laisser remonter de
+    # trace Python jusqu'à l'utilisateur.
+    def _entree_epuisee(prompt: str) -> str:
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", _entree_epuisee)
+    code = main(["play", "--difficulty", "easy", "--first", "human"])
+    assert code == 1

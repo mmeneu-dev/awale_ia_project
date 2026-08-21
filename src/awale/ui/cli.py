@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 import time
 from pathlib import Path
@@ -15,7 +16,11 @@ from awale.ai.human_player import HumanPlayer
 from awale.ai.minimax_player import MinimaxPlayer
 from awale.ai.random_player import RandomPlayer
 from awale.benchmark.plots import DOSSIER_GRAPHIQUES_PAR_DEFAUT, generer_tous_les_graphiques
-from awale.benchmark.tournament import DOSSIER_RESULTATS_PAR_DEFAUT, executer_suite_de_benchmarks, exporter_resultats
+from awale.benchmark.tournament import (
+    DOSSIER_RESULTATS_PAR_DEFAUT,
+    executer_suite_de_benchmarks,
+    exporter_resultats,
+)
 from awale.config import Configuration
 from awale.core.board import Joueur
 from awale.core.exceptions import AwaleError
@@ -96,7 +101,9 @@ def _creer_joueur_ia(type_ia: str, difficulte: str, configuration: Configuration
     )
 
 
-def _commande_play(args: argparse.Namespace, configuration: Configuration, console: Console, logger) -> int:
+def _commande_play(
+    args: argparse.Namespace, configuration: Configuration, console: Console, logger: logging.Logger
+) -> int:
     if args.load is not None:
         partie = charger_partie(args.load)
         console.print(f"[cyan]Partie reprise depuis {args.load}[/cyan]")
@@ -117,7 +124,9 @@ def _commande_play(args: argparse.Namespace, configuration: Configuration, conso
     return 0
 
 
-def _commande_watch(args: argparse.Namespace, configuration: Configuration, console: Console, logger) -> int:
+def _commande_watch(
+    args: argparse.Namespace, configuration: Configuration, console: Console, logger: logging.Logger
+) -> int:
     joueur_sud = _creer_joueur_ia(args.p1, args.difficulty, configuration)
     joueur_nord = _creer_joueur_ia(args.p2, args.difficulty, configuration)
     partie = Game(limite_coups=configuration.limite_coups)
@@ -154,7 +163,12 @@ def _commande_bench(args: argparse.Namespace, console: Console) -> int:
 
 
 def _derouler_partie(
-    partie: Game, joueur_sud: Player, joueur_nord: Player, console: Console, logger, delai: float = 0.0
+    partie: Game,
+    joueur_sud: Player,
+    joueur_nord: Player,
+    console: Console,
+    logger: logging.Logger,
+    delai: float = 0.0,
 ) -> None:
     """Fait avancer `partie` jusqu'à sa fin en affichant chaque étape.
 

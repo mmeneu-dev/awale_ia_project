@@ -13,8 +13,8 @@ milliers de nœuds par coup.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from awale.ai.transposition import EntreeTable, TableTransposition, TableZobrist, TypeBorne
 from awale.core.board import NUM_CASES, Board, Joueur

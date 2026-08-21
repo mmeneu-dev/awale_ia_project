@@ -9,7 +9,13 @@ from awale.benchmark.plots import (
     graphique_matrice_victoires,
     graphique_temps_reflexion,
 )
-from awale.benchmark.tournament import MesureElagage, MesureForce, MesureTemps, ResultatsBenchmark, StatistiquesDuel
+from awale.benchmark.tournament import (
+    MesureElagage,
+    MesureForce,
+    MesureTemps,
+    ResultatsBenchmark,
+    StatistiquesDuel,
+)
 
 
 def test_graphique_efficacite_elagage_cree_un_fichier(tmp_path: Path) -> None:

@@ -9,9 +9,9 @@ négamax (`evaluer(plateau, j) == -evaluer(plateau, j.adversaire)`), puisque
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import yaml
 
@@ -39,7 +39,7 @@ class Ponderations:
     proximite_victoire: float = 3.0
 
     @staticmethod
-    def depuis_yaml(chemin: Path) -> "Ponderations":
+    def depuis_yaml(chemin: Path) -> Ponderations:
         """Charge des pondérations depuis un fichier YAML (voir `data/ponderations_evaluation.yaml`).
 
         Ne fournir que les clés à modifier est suffisant : les autres gardent

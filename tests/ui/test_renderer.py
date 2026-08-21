@@ -34,7 +34,9 @@ def test_afficher_fin_partie_montre_le_vainqueur() -> None:
 def test_afficher_reflexion_ia_montre_coup_et_statistiques() -> None:
     console, tampon = _console_capturee()
     joueur = MinimaxPlayer(nom="Testeur")
-    joueur.derniere_recherche = StatistiquesRecherche(profondeur_atteinte=4, noeuds_explores=123, temps_ecoule_secondes=0.5)
+    joueur.derniere_recherche = StatistiquesRecherche(
+        profondeur_atteinte=4, noeuds_explores=123, temps_ecoule_secondes=0.5
+    )
     afficher_reflexion_ia(console, joueur, 3)
     sortie = tampon.getvalue()
     assert "Testeur" in sortie

@@ -14,7 +14,9 @@ def _evaluer(plateau: Board, joueur: Joueur) -> float:
 def test_alpha_beta_et_minimax_nu_donnent_la_meme_valeur(positions_aleatoires: list[Game]) -> None:
     for partie in positions_aleatoires[:30]:
         profondeur = 3
-        resultat_nu = negamax(Game(plateau_initial=partie.plateau, joueur_initial=partie.joueur_courant), profondeur, _evaluer)
+        resultat_nu = negamax(
+            Game(plateau_initial=partie.plateau, joueur_initial=partie.joueur_courant), profondeur, _evaluer
+        )
         resultat_ab = negamax_alpha_beta(
             Game(plateau_initial=partie.plateau, joueur_initial=partie.joueur_courant), profondeur, _evaluer
         )
@@ -58,7 +60,8 @@ def test_entree_borne_superieure_provoque_une_coupure_alpha_beta() -> None:
     zobrist = TableZobrist()
     table = TableTransposition()
     empreinte = zobrist.hacher(partie.plateau, partie.joueur_courant)
-    table.enregistrer(empreinte, EntreeTable(profondeur=10, valeur=-100.0, type_borne=TypeBorne.BORNE_SUPERIEURE, meilleur_coup=0))
+    entree = EntreeTable(profondeur=10, valeur=-100.0, type_borne=TypeBorne.BORNE_SUPERIEURE, meilleur_coup=0)
+    table.enregistrer(empreinte, entree)
 
     resultat = negamax_alpha_beta(partie, 3, _evaluer, alpha=-50.0, beta=1000.0, table=table, zobrist=zobrist)
 
