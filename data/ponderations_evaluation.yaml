@@ -1,0 +1,11 @@
+# Pondérations par défaut de la fonction d'évaluation (src/awale/ai/evaluation.py).
+# Modifier ces valeurs change le style de jeu de l'IA sans toucher au code :
+# augmenter zone_vulnerable la rend plus agressive, augmenter graines_camp plus
+# prudente, etc. Toute clé absente conserve sa valeur par défaut du code.
+
+graines_capturees: 10.0   # poids dominant : l'écart de graines déjà capturées
+zone_vulnerable: 1.0      # graines adverses à 1 ou 2 graines, capturables au prochain coup
+case_grenier: 2.0         # cases à 12 graines ou plus, définitivement à l'abri d'une capture
+mobilite: 0.5             # nombre de coups légaux disponibles
+graines_camp: 0.5         # graines encore présentes dans son propre camp
+proximite_victoire: 3.0   # urgence non linéaire à l'approche du seuil de 25 graines
