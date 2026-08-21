@@ -83,6 +83,18 @@ def _construire_analyseur() -> argparse.ArgumentParser:
     bench.add_argument(
         "--quick", action="store_true", help="Version rapide (10 parties par duel) pour une démonstration."
     )
+    bench.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DOSSIER_RESULTATS_PAR_DEFAUT,
+        help="Dossier de destination des CSV (par défaut data/results/).",
+    )
+    bench.add_argument(
+        "--assets-dir",
+        type=Path,
+        default=DOSSIER_GRAPHIQUES_PAR_DEFAUT,
+        help="Dossier de destination des graphiques (par défaut docs/assets/).",
+    )
 
     return analyseur
 
@@ -153,12 +165,9 @@ def _commande_bench(args: argparse.Namespace, console: Console) -> int:
         )
     else:
         resultats = executer_suite_de_benchmarks(nombre_parties=nombre_parties)
-    exporter_resultats(resultats, DOSSIER_RESULTATS_PAR_DEFAUT)
-    generer_tous_les_graphiques(resultats, DOSSIER_GRAPHIQUES_PAR_DEFAUT)
-    console.print(
-        f"[green]Terminé.[/green] CSV dans {DOSSIER_RESULTATS_PAR_DEFAUT}, "
-        f"graphiques dans {DOSSIER_GRAPHIQUES_PAR_DEFAUT}."
-    )
+    exporter_resultats(resultats, args.output_dir)
+    generer_tous_les_graphiques(resultats, args.assets_dir)
+    console.print(f"[green]Terminé.[/green] CSV dans {args.output_dir}, graphiques dans {args.assets_dir}.")
     return 0
 
 

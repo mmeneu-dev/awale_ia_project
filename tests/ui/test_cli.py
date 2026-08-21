@@ -23,10 +23,16 @@ def _repondre_toujours_un_coup_legal(prompt: str) -> str:
     return coups.split(",")[0].strip()
 
 
-def test_commande_bench_rapide_genere_les_resultats(capsys: pytest.CaptureFixture[str]) -> None:
-    code = main(["bench", "--quick"])
+def test_commande_bench_rapide_genere_les_resultats(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    # --output-dir/--assets-dir : indispensable pour ne pas écraser les vrais
+    # résultats du projet (data/results/, docs/assets/) à chaque exécution des tests.
+    code = main(
+        ["bench", "--quick", "--output-dir", str(tmp_path / "results"), "--assets-dir", str(tmp_path / "assets")]
+    )
     assert code == 0
     assert "Terminé" in capsys.readouterr().out
+    assert (tmp_path / "results" / "matrice_victoires.csv").exists()
+    assert (tmp_path / "assets" / "matrice_victoires.png").exists()
 
 
 def test_commande_watch_deroule_une_partie_ia_contre_ia() -> None:
