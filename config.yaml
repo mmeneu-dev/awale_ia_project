@@ -1,0 +1,28 @@
+# Configuration par défaut de l'application (chargée par src/awale/config.py).
+# Toute clé absente conserve sa valeur par défaut codée en dur.
+
+logging:
+  niveau: INFO
+  fichier: logs/awale.log
+
+partie:
+  limite_coups: 200
+
+evaluation:
+  ponderations: data/ponderations_evaluation.yaml
+
+# Réglages de MinimaxPlayer associés à chaque niveau de difficulté CLI
+# (awale play --difficulty ...).
+difficultes:
+  easy:
+    profondeur_max: 2
+    temps_max_secondes: 1.0
+  medium:
+    profondeur_max: 4
+    temps_max_secondes: 2.0
+  hard:
+    profondeur_max: 6
+    temps_max_secondes: 3.0
+  expert:
+    profondeur_max: 9
+    temps_max_secondes: 5.0

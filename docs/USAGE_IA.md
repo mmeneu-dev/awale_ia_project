@@ -67,6 +67,25 @@ Ce document liste, phase par phase, l'usage fait de l'IA générative (Claude Co
 
 **Estimation du taux de code généré par IA pour cette phase :** ~100 % du code de `ai/evaluation.py`, `ai/transposition.py`, `ai/search.py`, `ai/minimax_player.py` et `tests/ai/test_evaluation.py`, `test_transposition.py`, `test_search.py`, `test_minimax_player.py`.
 
+## Phase 4 — Interface CLI, configuration, sauvegarde, logging
+
+**Pourquoi l'IA a été utilisée :** implémentation de la CLI (`ui/cli.py`, sous-commandes `play`/`watch`/`bench`), du rendu (`ui/renderer.py`, via `rich`), de la configuration centralisée (`config.py` + `config.yaml`), du logging (`logging_conf.py`) et de la sauvegarde/reprise JSON (`persistence/save_game.py`), plus tous les tests associés.
+
+**Prompt réel envoyé :** « Go » (poursuite directe, aucune nouvelle contrainte).
+
+**Décisions de conception prises par l'IA et à faire valider :**
+- La sauvegarde JSON ne conserve que l'état courant (plateau, scores, joueur au trait, coups déjà joués), pas l'historique complet : après une reprise, `undo_move` ne remonte qu'aux coups joués depuis le chargement, et le compteur de répétition de position repart de zéro. Compromis assumé et documenté (voir README, section Limites) plutôt que de sérialiser tout l'historique pour un gain jugé marginal.
+- La limite de coups totale est préservée après reprise en recalculant `limite_restante = limite_originale - coups_déjà_joués` plutôt qu'en rejouant l'historique.
+- Ajout d'une exception dédiée `PartieSauvegardeeInvalideError` (fichier absent, JSON corrompu, ou clé manquante) pour que la CLI affiche un message clair plutôt qu'une trace Python — corrige un chemin d'erreur non couvert détecté en écrivant les tests de `charger_partie`.
+- `play` et `watch` partagent la même boucle de déroulement (`_derouler_partie`) pour éviter de dupliquer l'affichage et le logging entre les deux sous-commandes.
+- La commande `awale bench` existe dans l'interface (`--help` fonctionne) mais n'affiche qu'un message d'attente : son implémentation réelle est prévue en phase 5, conformément à l'énoncé.
+
+**Ce qui a été modifié/validé après la réponse :** à valider par l'utilisateur (relecture demandée avant la phase 5). Testé manuellement de bout en bout via le point d'entrée `awale` installé (`awale watch --p1 random --p2 random`), y compris la vérification du fichier `logs/awale.log`.
+
+**Résultat des tests :** 101 tests au total. Couverture **99 % sur l'ensemble du projet** (seule ligne non couverte : le garde `if __name__ == "__main__"` de `cli.py`, non testable sous pytest).
+
+**Estimation du taux de code généré par IA pour cette phase :** ~100 % du code de `ui/cli.py`, `ui/renderer.py`, `config.py`, `logging_conf.py`, `persistence/save_game.py` et des tests associés (`tests/test_config.py`, `tests/test_logging_conf.py`, `tests/persistence/`, `tests/ui/`).
+
 ## Phases suivantes
 
-À compléter au fur et à mesure (phases 4 à 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.
+À compléter au fur et à mesure (phases 5 à 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.

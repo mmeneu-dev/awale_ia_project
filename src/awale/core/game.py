@@ -103,6 +103,10 @@ class Game:
     def nombre_coups_joues(self) -> int:
         return len(self._joueurs_ayant_joue)
 
+    @property
+    def limite_coups(self) -> int:
+        return self._limite_coups
+
     def coups_legaux(self) -> list[Coup]:
         """Coups jouables par le joueur au trait, règle de famine incluse."""
         return Rules.coups_legaux(self.plateau, self._joueur_courant)

@@ -30,3 +30,7 @@ class PartieTermineeError(AwaleError):
 
 class HistoriqueVideError(AwaleError):
     """Levée quand on tente d'annuler un coup alors qu'aucun coup n'a été joué."""
+
+
+class PartieSauvegardeeInvalideError(AwaleError):
+    """Levée quand un fichier de sauvegarde de partie est absent, illisible ou incomplet."""
