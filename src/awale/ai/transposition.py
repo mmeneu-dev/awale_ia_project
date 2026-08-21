@@ -67,16 +67,32 @@ class TableZobrist:
 
 
 class TableTransposition:
-    """Cache position -> résultat de recherche, indexé par hachage de Zobrist."""
+    """Cache position -> résultat de recherche, indexé par hachage de Zobrist.
+
+    Compte ses propres accès (`acces_reussis`/`acces_totaux`) pour que le
+    benchmark (phase 5) puisse mesurer son taux de succès sans instrumenter
+    le moteur de recherche lui-même.
+    """
 
     def __init__(self) -> None:
         self._entrees: dict[int, EntreeTable] = {}
+        self.acces_reussis = 0
+        self.acces_totaux = 0
 
     def recuperer(self, empreinte: int) -> EntreeTable | None:
-        return self._entrees.get(empreinte)
+        self.acces_totaux += 1
+        entree = self._entrees.get(empreinte)
+        if entree is not None:
+            self.acces_reussis += 1
+        return entree
 
     def enregistrer(self, empreinte: int, entree: EntreeTable) -> None:
         self._entrees[empreinte] = entree
+
+    @property
+    def taux_succes(self) -> float:
+        """Proportion des appels à `recuperer` ayant trouvé une entrée existante."""
+        return self.acces_reussis / self.acces_totaux if self.acces_totaux else 0.0
 
     def __len__(self) -> int:
         return len(self._entrees)

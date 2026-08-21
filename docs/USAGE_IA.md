@@ -86,6 +86,35 @@ Ce document liste, phase par phase, l'usage fait de l'IA générative (Claude Co
 
 **Estimation du taux de code généré par IA pour cette phase :** ~100 % du code de `ui/cli.py`, `ui/renderer.py`, `config.py`, `logging_conf.py`, `persistence/save_game.py` et des tests associés (`tests/test_config.py`, `tests/test_logging_conf.py`, `tests/persistence/`, `tests/ui/`).
 
+### Correctif post-phase 4 : test manuel du jeu par l'utilisateur
+
+**Contexte :** avant de continuer, l'utilisateur a demandé à tester le jeu réellement. En pilotant `awale play` via une séquence de coups sur l'entrée standard pour démontrer une partie complète, l'entrée s'est épuisée avant la fin de partie, ce qui a révélé un vrai défaut : une fin de saisie (EOF, ex. Ctrl+D côté utilisateur réel) pendant la saisie humaine faisait planter la CLI avec une trace Python (`EOFError` non interceptée), au lieu d'un message propre.
+
+**Correctif :** `main()` intercepte désormais aussi `(EOFError, KeyboardInterrupt)` et affiche « Partie interrompue. » avec un code de sortie 1, en plus du traitement déjà existant des `AwaleError`. Test de non-régression ajouté (`test_commande_play_gere_proprement_une_fin_de_saisie_inattendue`).
+
+**Estimation du taux de code généré par IA :** 100 % (correctif + test).
+
+## Phase 5 — Benchmarks et métriques
+
+**Pourquoi l'IA a été utilisée :** implémentation du tournoi automatisé (`benchmark/tournament.py` : matrice de victoires, efficacité de l'élagage, temps de réflexion, taux de succès de la table de transposition, force par profondeur, export CSV) et des graphiques (`benchmark/plots.py`, matplotlib), branchement de `awale bench` (avec `--quick`), plus les tests associés.
+
+**Prompt réel envoyé :** « Go phase 5 » (avec une question annexe sur l'opportunité d'une interface graphique, traitée séparément comme discussion, pas comme code).
+
+**Décisions de conception prises par l'IA et à faire valider :**
+- `position_aleatoire_non_terminee` (génération de positions réalistes par vraies parties aléatoires) a été déplacée du fichier de test (`tests/ai/conftest.py`) vers `benchmark/tournament.py`, réutilisable par les mesures de performance ET par les tests, pour éviter une duplication de logique.
+- Le taux de succès de la table de transposition est mesuré en simulant un **véritable approfondissement itératif** (profondeurs 1 à N sur la même position, avec la même table), pas des recherches isolées à profondeur fixe : la première méthode donnait un taux de succès de 0,35 % (peu représentatif), la seconde 13,6 % (représentatif de l'usage réel par `MinimaxPlayer`). Décision prise après avoir observé et comparé les deux résultats.
+- `TableTransposition` a été étendue avec des compteurs `acces_reussis`/`acces_totaux` (propriété `taux_succes`), sans casser l'API existante.
+- Le tournoi complet (100 parties par duel, profondeurs jusqu'à 6) prend environ 2 minutes sur cette machine : `awale bench --quick` (paramètres réduits) est fourni pour une démonstration rapide et pour les tests automatisés, qui n'exécutent jamais la version complète (trop lente pour `pytest`).
+- `.gitignore` corrigé : les CSV de `data/results/` étaient exclus par erreur en phase 0 (pensés comme données régénérables) ; l'énoncé demande explicitement de les exporter comme livrable, ils sont donc désormais commités.
+
+**Résultats obtenus (100 parties, graine fixée) :** Minimax bat Glouton et Aléatoire 100-0 ; Glouton bat Aléatoire 95-5 ; élagage alpha-bêta : 1693 nœuds contre 33798 pour le négamax nu à profondeur 6 (×20) ; Minimax(profondeur 4) bat Minimax(profondeur 2) 100-0, Minimax(profondeur 6) bat Minimax(profondeur 4) 100-0 ; taux de succès de la table de transposition : 13,6 %.
+
+**Ce qui a été modifié/validé après la réponse :** à valider par l'utilisateur (relecture demandée avant la phase 6).
+
+**Résultat des tests :** 122 tests au total (dont 15 dédiés au benchmark), couverture **99 % sur l'ensemble du projet**. Les deux seules branches non couvertes sont un chemin lent volontairement exclu des tests automatisés (`awale bench` sans `--quick`) et le garde `__main__` de `cli.py`.
+
+**Estimation du taux de code généré par IA pour cette phase :** ~100 % du code de `benchmark/tournament.py`, `benchmark/plots.py`, des ajouts à `ui/cli.py` et `ai/transposition.py`, et des tests associés (`tests/benchmark/`).
+
 ## Phases suivantes
 
-À compléter au fur et à mesure (phases 5 à 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.
+À compléter au fur et à mesure (phases 6 à 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.

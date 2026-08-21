@@ -26,9 +26,6 @@ coverage.xml
 # Logs
 logs/*.log
 
-# Résultats de benchmark générés (données volumineuses régénérables)
-data/results/*.csv
-
 # Environnements d'IDE
 .vscode/
 .idea/

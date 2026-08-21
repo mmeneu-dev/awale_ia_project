@@ -14,6 +14,8 @@ from awale.ai.greedy_player import GreedyPlayer
 from awale.ai.human_player import HumanPlayer
 from awale.ai.minimax_player import MinimaxPlayer
 from awale.ai.random_player import RandomPlayer
+from awale.benchmark.plots import DOSSIER_GRAPHIQUES_PAR_DEFAUT, generer_tous_les_graphiques
+from awale.benchmark.tournament import DOSSIER_RESULTATS_PAR_DEFAUT, executer_suite_de_benchmarks, exporter_resultats
 from awale.config import Configuration
 from awale.core.board import Joueur
 from awale.core.exceptions import AwaleError
@@ -40,9 +42,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.commande == "watch":
             return _commande_watch(args, configuration, console, logger)
         if args.commande == "bench":
-            return _commande_bench(console)
+            return _commande_bench(args, console)
     except AwaleError as erreur:
         console.print(f"[red]Erreur :[/red] {erreur}")
+        return 1
+    except (EOFError, KeyboardInterrupt):
+        # Ctrl+D ou Ctrl+C pendant une saisie humaine : sortie propre plutôt
+        # qu'une trace Python, la partie en cours n'est simplement pas terminée.
+        console.print("\n[yellow]Partie interrompue.[/yellow]")
         return 1
 
     analyseur.print_help()
@@ -67,7 +74,10 @@ def _construire_analyseur() -> argparse.ArgumentParser:
     watch.add_argument("--difficulty", choices=DIFFICULTES, default="medium")
     watch.add_argument("--delay", type=float, default=0.5, help="Pause en secondes entre deux coups.")
 
-    sous_commandes.add_parser("bench", help="Lancer le tournoi de benchmark (implémenté en phase 5).")
+    bench = sous_commandes.add_parser("bench", help="Lancer le tournoi de benchmark et générer les graphiques.")
+    bench.add_argument(
+        "--quick", action="store_true", help="Version rapide (10 parties par duel) pour une démonstration."
+    )
 
     return analyseur
 
@@ -117,8 +127,29 @@ def _commande_watch(args: argparse.Namespace, configuration: Configuration, cons
     return 0
 
 
-def _commande_bench(console: Console) -> int:
-    console.print("[yellow]La commande 'bench' sera implémentée en phase 5 (tournoi automatisé).[/yellow]")
+def _commande_bench(args: argparse.Namespace, console: Console) -> int:
+    nombre_parties = 10 if args.quick else 100
+    console.print(
+        f"[cyan]Lancement du benchmark ({'rapide' if args.quick else 'complet'}, "
+        f"{nombre_parties} parties par duel)…[/cyan]"
+    )
+    if args.quick:
+        resultats = executer_suite_de_benchmarks(
+            nombre_parties=nombre_parties,
+            profondeurs_elagage=(1, 2, 3, 4),
+            profondeurs_temps=(1, 2),
+            nombre_coups_temps=3,
+            nombre_positions_tt=5,
+            paires_force=((3, 1),),
+        )
+    else:
+        resultats = executer_suite_de_benchmarks(nombre_parties=nombre_parties)
+    exporter_resultats(resultats, DOSSIER_RESULTATS_PAR_DEFAUT)
+    generer_tous_les_graphiques(resultats, DOSSIER_GRAPHIQUES_PAR_DEFAUT)
+    console.print(
+        f"[green]Terminé.[/green] CSV dans {DOSSIER_RESULTATS_PAR_DEFAUT}, "
+        f"graphiques dans {DOSSIER_GRAPHIQUES_PAR_DEFAUT}."
+    )
     return 0
 
 
