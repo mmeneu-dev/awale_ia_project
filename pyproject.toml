@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "awale"
+version = "0.1.0"
+description = "Moteur de jeu d'Awalé avec IA de recherche adversariale (négamax, alpha-bêta, table de transposition)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Merouan Meneu", email = "merouan.meneu34@gmail.com" }]
+
+dependencies = [
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    "rich>=13.7",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+
+[project.scripts]
+awale = "awale.ui.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/awale"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src/awale"]
