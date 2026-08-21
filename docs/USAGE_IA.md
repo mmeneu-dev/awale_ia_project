@@ -115,6 +115,41 @@ Ce document liste, phase par phase, l'usage fait de l'IA générative (Claude Co
 
 **Estimation du taux de code généré par IA pour cette phase :** ~100 % du code de `benchmark/tournament.py`, `benchmark/plots.py`, des ajouts à `ui/cli.py` et `ai/transposition.py`, et des tests associés (`tests/benchmark/`).
 
+## Phase 6 — Qualité et industrialisation
+
+**Pourquoi l'IA a été utilisée :** configuration de `ruff` et `mypy` (`pyproject.toml`), correction de tous les signalements trouvés, écriture du workflow CI (`.github/workflows/ci.yml`) et du `Makefile` (`install/test/lint/typecheck/bench/play/watch/clean`).
+
+**Prompt réel envoyé :** l'utilisateur a d'abord demandé « CI GitHub Actions pourquoi faire ? » avant de valider — l'IA a répondu par une explication courte (obligation de l'énoncé, détection de régressions, signal de sérieux pour le jury) sans coder, puis a attendu le « ok go » explicite avant d'implémenter.
+
+**Décisions de conception prises par l'IA et à faire valider :**
+- `ruff` et `mypy` ajoutés aux dépendances `dev` de `pyproject.toml`, comme anticipé et annoncé dès la phase 0 (exception documentée à la liste de dépendances « autorisées », qui ne couvrait que le runtime).
+- `mypy` configuré en mode `strict` sur `src/awale` uniquement (pas sur `tests/`, où le typage strict apporterait peu face au bruit engendré) — 3 erreurs trouvées et corrigées (paramètres `logger` non annotés dans `ui/cli.py`).
+- `ruff` a trouvé 26 signalements (imports mal triés, lignes trop longues, `zip()` sans `strict=`, deux `if`/`elif` fusionnables) ; tous corrigés, dont un combiné manuellement plutôt qu'via l'auto-fix pour préserver la lisibilité (`Game._mettre_a_jour_statut`).
+- Couverture minimale de 80 % imposée via `[tool.coverage.report] fail_under = 80` dans `pyproject.toml` : `pytest --cov` échoue désormais si la couverture globale repasse sous ce seuil (constaté à 99 % sur l'ensemble du projet, très au-dessus de l'exigence).
+- La CI n'a pas pu être testée en conditions réelles (pas de remote GitHub configuré pour ce dépôt à ce stade) : le workflow est écrit et validé syntaxiquement, mais son exécution effective reste à vérifier après le premier `git push`.
+
+**Ce qui a été modifié/validé après la réponse :** à valider par l'utilisateur (relecture demandée avant la phase 7), en particulier après le premier push sur GitHub pour confirmer que la CI se déclenche et passe.
+
+**Résultat des tests :** 122 tests, couverture 99 % (seuil minimal fixé à 80 %). `ruff check` et `mypy` passent sans erreur.
+
+**Estimation du taux de code généré par IA pour cette phase :** ~100 % (configuration, corrections de lint/typage, workflow CI, Makefile).
+
+## Phase 7 — Documentation
+
+**Pourquoi l'IA a été utilisée :** rédaction complète du `README.md`, de `docs/documentation.md` (converti en `docs/documentation.pdf`) et de `docs/EXPLICATIONS.md`, en s'appuyant sur les données réelles produites par les phases précédentes (résultats de benchmark, sorties de terminal réellement exécutées, nombre de tests et couverture mesurés au moment de l'écriture) plutôt que sur des valeurs inventées.
+
+**Prompt réel envoyé :** « Go » (poursuite directe du plan validé).
+
+**Décisions de conception prises par l'IA et à faire valider :**
+- `numpy` retiré des dépendances (`pyproject.toml`) après avoir constaté, en préparant la documentation, qu'il n'était utilisé nulle part dans `src/` — corrigé avant de le documenter comme dépendance dans le README, pour ne pas y faire mention d'une dépendance fantôme.
+- Le PDF a été généré via un environnement Python temporaire (`markdown` + `weasyprint`), isolé dans le répertoire de travail temporaire plutôt qu'installé dans `.venv/` du projet, pour ne pas ajouter une dépendance de *build* de documentation aux dépendances de développement du projet lui-même. Aucun outil système (type `pandoc`) n'était disponible sans mot de passe `sudo`.
+- Le document `docs/documentation.md` est conservé dans le dépôt comme source du PDF (conforme à l'exigence « généré depuis Markdown »), pas seulement le PDF final.
+- `docs/EXPLICATIONS.md` reprend et détaille un cas réel rencontré en phase 3 (le scénario de test « l'IA évite un coup perdant » qui s'est révélé être un comportement correct de l'IA, pas un bug) comme illustration pédagogique concrète de l'intérêt de la recherche en profondeur.
+
+**Ce qui a été modifié/validé après la réponse :** à valider par l'utilisateur (relecture demandée avant la phase 8), en particulier la lecture visuelle du PDF (non vérifiable par l'IA elle-même, faute de rendu d'écran disponible dans cet environnement — seule l'extraction de texte a pu être vérifiée automatiquement).
+
+**Estimation du taux de code/texte généré par IA pour cette phase :** ~100 % (README, documentation PDF, EXPLICATIONS.md, script de conversion Markdown→PDF).
+
 ## Phases suivantes
 
-À compléter au fur et à mesure (phases 6 à 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.
+À compléter au fur et à mesure (phase 8), avec pour chacune : le pourquoi de l'usage de l'IA, des extraits de prompts réels, ce qui a été compris/modifié/validé, et une estimation du taux de code généré par IA par module.
