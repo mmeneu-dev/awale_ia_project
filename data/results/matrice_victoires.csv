@@ -1,4 +1,4 @@
 joueur_a,joueur_b,victoires_a,victoires_b,egalites
-aleatoire,glouton,0,10,0
-aleatoire,minimax,0,10,0
-glouton,minimax,0,10,0
+aleatoire,glouton,5,95,0
+aleatoire,minimax,0,100,0
+glouton,minimax,0,100,0
